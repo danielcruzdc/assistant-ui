@@ -1,0 +1,65 @@
+<section class="chat-page" aria-label="Chat with your AI assistant">
+  <div class="chat-panel">
+    <div class="conversation" aria-live="polite" aria-relevant="additions text">
+      @for (message of messages(); track message.id) {
+        <article class="message" [class.user-message]="message.role === 'user'">
+          <span class="message-author">
+            {{ message.role === 'user' ? 'You' : 'Your AI Assistant' }}
+          </span>
+          <p>{{ message.text }}</p>
+        </article>
+      }
+
+      @if (sending()) {
+        <p class="activity-message" role="status">Your assistant is responding…</p>
+      } @else if (uploading()) {
+        <p class="activity-message" role="status">Processing your document…</p>
+      }
+    </div>
+
+    @if (errorMessage(); as error) {
+      <p class="error-message" role="alert">{{ error }}</p>
+    }
+
+    <form class="composer" (submit)="sendMessage($event)">
+      <label class="visually-hidden" for="chat-message">Message</label>
+      <textarea
+        id="chat-message"
+        rows="2"
+        [value]="draft()"
+        [disabled]="busy()"
+        (input)="updateDraft($event)"
+        (keydown)="handleComposerKeydown($event)"
+        placeholder="Message your assistant..."
+      ></textarea>
+
+      <div class="composer-actions">
+        <div class="composer-hints">
+          <input
+            #documentInput
+            class="visually-hidden"
+            type="file"
+            accept="application/*,text/*"
+            tabindex="-1"
+            [disabled]="busy()"
+            (change)="uploadSelectedFile($event)"
+          />
+          <button
+            class="attach-button"
+            type="button"
+            [disabled]="busy()"
+            (click)="documentInput.click()"
+            aria-label="Attach a document"
+          >
+            Attach document
+          </button>
+          <span>Up to 10 MB · Enter to send · Shift+Enter for a new line</span>
+        </div>
+
+        <button class="send-button" type="submit" [disabled]="busy() || !draft().trim()">
+          {{ sending() ? 'Sending…' : uploading() ? 'Uploading…' : 'Send' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
